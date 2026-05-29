@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neo-Express: Roblox Sci-Fi Shooter</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for futuristic look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Canvas for 3D graphics -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Crosshair reticle -->
+    <div id="crosshair">
+        <div class="crosshair-dot"></div>
+        <div class="crosshair-line left"></div>
+        <div class="crosshair-line right"></div>
+        <div class="crosshair-line top"></div>
+        <div class="crosshair-line bottom"></div>
+    </div>
+
+    <!-- HUD Overlay -->
+    <div id="hud" class="hud-layer hidden">
+        <!-- Top status bar -->
+        <div class="hud-top">
+            <div class="hud-card glass panel-time">
+                <span class="label">TIME LIMIT</span>
+                <span id="timer-val" class="value text-warning">03:00</span>
+            </div>
+            
+            <div class="hud-card glass panel-car">
+                <span class="label">TRAIN SEGMENT</span>
+                <span id="car-val" class="value text-cyan">CAR 1 / 5</span>
+                <div class="progress-bar-container">
+                    <div id="train-progress" class="progress-bar bg-cyan" style="width: 20%;"></div>
+                </div>
+            </div>
+
+            <div class="hud-card glass panel-wave">
+                <span class="label">WAVE INTRUSION</span>
+                <span id="wave-val" class="value text-violet">CLEARING WAVE</span>
+                <div class="enemy-counter">
+                    <span id="enemy-counter-val">ENEMIES LEFT: 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic alerts in the center -->
+        <div id="alert-banner" class="hidden">WAVE INCOMING</div>
+        <div id="reload-alert" class="hidden">PRESS R TO RELOAD</div>
+
+        <!-- Screen space flash effects -->
+        <div id="damage-flash"></div>
+        <div id="heal-flash"></div>
+
+        <!-- Bottom status bars -->
+        <div class="hud-bottom">
+            <!-- Health Panel -->
+            <div class="hud-card glass panel-health">
+                <div class="label-row">
+                    <span class="label">VITAL INTEGRITY</span>
+                    <span id="health-val" class="value-large text-green">100%</span>
+                </div>
+                <div class="progress-bar-container thick">
+                    <div id="health-bar" class="progress-bar bg-green" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Weapons and Ammo Panel -->
+            <div class="hud-card glass panel-weapon">
+                <div class="weapon-info">
+                    <div class="weapon-names">
+                        <span id="weapon-active-name" class="value text-cyan">ASSAULT RIFLE</span>
+                        <span class="label">SLOT [1] RIFLE | [2] SHOTGUN</span>
+                    </div>
+                    <div class="ammo-info">
+                        <span id="ammo-val" class="value-large">30</span>
+                        <span class="ammo-slash">/</span>
+                        <span id="ammo-max" class="value">30</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="ammo-bar" class="progress-bar bg-cyan" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start / Title Screen Overlay -->
+    <div id="start-screen" class="screen-overlay">
+        <div class="screen-card glass">
+            <h1 class="glow-text">NEO-EXPRESS</h1>
+            <h2 class="glow-text-sub">CYBERPUNK TPS</h2>
+            <p class="description">
+                Control a heavy-duty blocky operative. Fight rogue security forces and bypass hazardous train compartments to reach the engine room before catastrophic meltdown!
+            </p>
+            <div class="instructions">
+                <div class="control-key"><span>W</span><span>A</span><span>S</span><span>D</span> <label>Move Character</label></div>
+                <div class="control-key"><span>Space</span> <label>Jump</label></div>
+                <div class="control-key"><span>Mouse</span> <label>Rotate Camera (Lock Aim)</label></div>
+                <div class="control-key"><span>Left Click</span> <label>Shoot Weapon</label></div>
+                <div class="control-key"><span>1</span> / <span>2</span> <label>Switch Rifle / Shotgun</label></div>
+                <div class="control-key"><span>R</span> <label>Reload Ammunition</label></div>
+            </div>
+            <button id="start-btn" class="glow-button btn-cyan">INITIALIZE MISSION</button>
+        </div>
+    </div>
+
+    <!-- Pause Screen Overlay -->
+    <div id="pause-screen" class="screen-overlay hidden">
+        <div class="screen-card glass">
+            <h2 class="glow-text">SYSTEM IN PAUSE</h2>
+            <p>Mission is currently suspended.</p>
+            <button id="resume-btn" class="glow-button btn-cyan">RESUME INTEGRATION</button>
+        </div>
+    </div>
+
+    <!-- Victory / Mission Completed Screen -->
+    <div id="victory-screen" class="screen-overlay hidden">
+        <div class="screen-card glass border-cyan">
+            <h1 class="glow-text text-cyan">MISSION COMPLETED</h1>
+            <p class="summary">
+                You successfully reached the Locomotive Core, bypassed all intruder waves, and stabilized the reactor core before meltdown.
+            </p>
+            <button id="restart-vic-btn" class="glow-button btn-cyan">RE-INITIALIZE PROTOCOL</button>
+        </div>
+    </div>
+
+    <!-- Defeat / Game Over Screen -->
+    <div id="defeat-screen" class="screen-overlay hidden">
+        <div class="screen-card glass border-red">
+            <h1 class="glow-text text-red">MISSION FAILED</h1>
+            <p id="defeat-reason" class="summary">
+                Critical vital readings hit 0% during containment wave operations.
+            </p>
+            <button id="restart-def-btn" class="glow-button btn-red">RETRY DEPLOYMENT</button>
+        </div>
+    </div>
+
+    <!-- Main Game Script using ES6 Modules -->
+    <script type="module" src="game.js"></script>
+</body>
+</html>
